@@ -437,6 +437,29 @@ video {
   gap: 18px;
 }
 
+.projectsMore {
+  display: flex;
+  justify-content: center;
+  margin-top: 96px;
+}
+
+.projectsMore a {
+  min-width: 220px;
+  padding: 16px 34px;
+  border: 1px solid rgba(243, 245, 242, 0.72);
+  color: var(--paper);
+  background: rgba(2, 3, 3, 0.22);
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.18em;
+  text-align: center;
+}
+
+.projectsMore a:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
 .projectCard {
   text-align: center;
 }
@@ -672,6 +695,7 @@ video {
 .projectThumbs {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   overflow-x: auto;
   padding-bottom: 2px;

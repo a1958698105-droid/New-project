@@ -104,6 +104,41 @@ const projectCards = [
       '/media/project-tianyuan-11-display.jpg',
     ],
   },
+  {
+    title: '万科 臻湾悦',
+    type: 'Residence / Full Case Design',
+    description: '以暖木色、柔和织物与城市景观为线索，呈现松弛而精致的现代居住场景。',
+    image: '/media/project-zhenwanyue-01-display.jpg',
+    gallery: [
+      '/media/project-zhenwanyue-01-display.jpg',
+      '/media/project-zhenwanyue-02-display.jpg',
+      '/media/project-zhenwanyue-03-display.jpg',
+      '/media/project-zhenwanyue-04-display.jpg',
+      '/media/project-zhenwanyue-05-display.jpg',
+      '/media/project-zhenwanyue-06-display.jpg',
+      '/media/project-zhenwanyue-07-display.jpg',
+      '/media/project-zhenwanyue-08-display.jpg',
+      '/media/project-zhenwanyue-09-display.jpg',
+      '/media/project-zhenwanyue-10-display.jpg',
+      '/media/project-zhenwanyue-11-display.jpg',
+      '/media/project-zhenwanyue-12-display.jpg',
+    ],
+  },
+  {
+    title: '黑白调',
+    type: 'Residence / Full Case Design',
+    description: '以黑白灰的克制关系、石材纹理与线性灯光，塑造冷静利落的现代空间秩序。',
+    image: '/media/project-heibaidiao-04-display.jpg',
+    gallery: [
+      '/media/project-heibaidiao-01-display.jpg',
+      '/media/project-heibaidiao-02-display.jpg',
+      '/media/project-heibaidiao-03-display.jpg',
+      '/media/project-heibaidiao-04-display.jpg',
+      '/media/project-heibaidiao-05-display.jpg',
+      '/media/project-heibaidiao-06-display.jpg',
+      '/media/project-heibaidiao-07-display.jpg',
+    ],
+  },
 ];
 
 const strengths = [
@@ -128,7 +163,7 @@ const aboutSlides = [
     profileInfo: ['姓名：龚缘', '年龄：27', '院校：湖南理工大学（室内设计）'],
     experience: ['2022——2023  猿厂营造 助理设计师', '2023——至今  时光筑造 设计师'],
     description: '我习惯从使用者的真实生活方式切入，把空间动线、材质比例、光影层次和落地细节放在同一个系统里思考。',
-    media: ['/media/about-profile-00.png', '/media/about-profile-01.jpg', '/media/about-profile-02.jpg', '/media/about-profile-03.jpg'],
+    media: ['/media/about-profile-00.jpg', '/media/about-profile-01.jpg', '/media/about-profile-02.jpg', '/media/about-profile-03.jpg'],
   },
   {
     key: 'challenge',
@@ -180,7 +215,7 @@ const aboutSlides = [
       '/media/about-site-03.jpg',
       '/media/about-site-04.jpg',
       '/media/about-site-05.jpg',
-      '/media/about-site-06.png',
+      '/media/about-site-06.jpg',
       '/media/about-site-07.jpg',
       '/media/about-site-08.jpg',
     ],
@@ -212,6 +247,7 @@ function App() {
   const [activeProjectIndex, setActiveProjectIndex] = useState(null);
   const [activeProjectImageIndex, setActiveProjectImageIndex] = useState(0);
   const [isProjectZoomed, setIsProjectZoomed] = useState(false);
+  const projectWheelLockRef = useRef(false);
   const activeHeroVideo = heroVideos[activeHeroVideoIndex];
   const activeAbout = aboutSlides[activeAboutIndex];
   const activeMedia = activeAbout.media[activeImageIndex % activeAbout.media.length];
@@ -241,6 +277,20 @@ function App() {
   const goToNextProjectImage = () => {
     setActiveProjectImageIndex((value) => (value + 1) % activeProjectGallery.length);
     setIsProjectZoomed(false);
+  };
+  const handleProjectWheel = (event) => {
+    if (activeProjectGallery.length <= 1 || Math.abs(event.deltaY) < 20 || projectWheelLockRef.current) return;
+
+    event.preventDefault();
+    projectWheelLockRef.current = true;
+    if (event.deltaY > 0) {
+      goToNextProjectImage();
+    } else {
+      goToPreviousProjectImage();
+    }
+    window.setTimeout(() => {
+      projectWheelLockRef.current = false;
+    }, 320);
   };
 
   useEffect(() => {
@@ -528,11 +578,14 @@ function App() {
             </article>
           ))}
         </div>
+        <div className="projectsMore">
+          <a className="cursor-target" href="#contact">了解更多</a>
+        </div>
       </section>
 
       {activeProject && (
         <div className="projectOverlay" role="dialog" aria-modal="true" aria-label={activeProject.title} onClick={closeProject}>
-          <div className="projectOverlayPanel" onClick={(event) => event.stopPropagation()}>
+          <div className="projectOverlayPanel" onClick={(event) => event.stopPropagation()} onWheel={handleProjectWheel}>
             <div className="projectOverlayTop">
               <div>
                 <p>PROJECT PREVIEW</p>
