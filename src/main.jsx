@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import DomeGallery from './DomeGallery';
 import Particles from './Particles';
 import TargetCursor from './TargetCursor';
 import './styles.css';
@@ -140,6 +141,13 @@ const projectCards = [
     ],
   },
 ];
+
+const domeGalleryImages = projectCards.flatMap((project) =>
+  project.gallery.slice(0, 3).map((src, index) => ({
+    src,
+    alt: `${project.title} ${index + 1}`,
+  }))
+);
 
 const strengths = [
   ['空间策略', '从功能、动线、尺度和使用者关系出发，建立清晰的空间骨架。'],
@@ -315,6 +323,38 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const sectionIds = navItems.map((item) => item.href.slice(1));
+    let ticking = false;
+
+    const syncActiveSection = () => {
+      const currentSection = sectionIds.reduce((current, sectionId) => {
+        const section = document.getElementById(sectionId);
+        if (!section) return current;
+
+        const rect = section.getBoundingClientRect();
+        return rect.top <= window.innerHeight * 0.42 ? `#${sectionId}` : current;
+      }, '#home');
+
+      setActiveHash(currentSection);
+      ticking = false;
+    };
+
+    const requestSync = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(syncActiveSection);
+    };
+
+    syncActiveSection();
+    window.addEventListener('scroll', requestSync, { passive: true });
+    window.addEventListener('resize', requestSync);
+    return () => {
+      window.removeEventListener('scroll', requestSync);
+      window.removeEventListener('resize', requestSync);
+    };
+  }, []);
+
+  useEffect(() => {
     if (activeAbout.media.length <= 1 || activeMediaIsVideo) return undefined;
 
     const timer = window.setInterval(() => {
@@ -341,6 +381,29 @@ function App() {
     };
   }, [activeProject, activeProjectGallery.length]);
 
+  useEffect(() => {
+    const revealTargets = document.querySelectorAll(
+      '.sectionTitle, .aboutSwitch, .strengthCard, .projectCard, .projectsMore, .domePreview, .contactInner'
+    );
+
+    revealTargets.forEach((target) => target.classList.add('revealItem'));
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('isVisible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }
+    );
+
+    revealTargets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <main>
       {!activeProject && <TargetCursor spinDuration={2} hideDefaultCursor parallaxOn />}
@@ -362,7 +425,7 @@ function App() {
           ))}
         </nav>
         <div className="socialDots" aria-label="社交链接">
-          <a className="cursor-target" href="mailto:hello@example.com" aria-label="Email">E</a>
+          <a className="cursor-target" href="mailto:1958698105@qq.com" aria-label="Email">E</a>
           <a className="cursor-target" href="tel:+8613800000000" aria-label="Phone">P</a>
           <a className="cursor-target" href="#contact" aria-label="Contact">C</a>
         </div>
@@ -476,7 +539,7 @@ function App() {
             <span />
           </button>
 
-          <div className="aboutImageStage">
+          <div className={`aboutImageStage ${['profile', 'site'].includes(activeAbout.key) ? 'isMonochrome' : ''}`}>
             {activeMediaIsVideo ? (
               <video
                 src={activeMedia}
@@ -581,6 +644,21 @@ function App() {
         <div className="projectsMore">
           <a className="cursor-target" href="#contact">了解更多</a>
         </div>
+        <div className="domePreview shell" aria-label="作品图片预览">
+          <DomeGallery
+            images={domeGalleryImages}
+            fit={0.76}
+            minRadius={900}
+            maxVerticalRotationDeg={16}
+            segments={20}
+            dragDampening={4.2}
+            openedImageWidth="560px"
+            openedImageHeight="380px"
+            imageBorderRadius="8px"
+            openedImageBorderRadius="8px"
+            grayscale
+          />
+        </div>
       </section>
 
       {activeProject && (
@@ -654,8 +732,7 @@ function App() {
           <p className="microText">CONTACT</p>
           <h2>让下一个空间，从一次清晰的沟通开始。</h2>
           <div className="contactActions">
-            <a className="cursor-target" href="mailto:hello@example.com">hello@example.com</a>
-            <a className="cursor-target" href="tel:+8613800000000">+86 138 0000 0000</a>
+            <a className="cursor-target" href="mailto:1958698105@qq.com">1958698105@qq.com</a>
           </div>
         </div>
       </section>
@@ -663,7 +740,7 @@ function App() {
       <footer className="footer">
         <p>GY DESIGNCORE SOCIAL</p>
         <div className="socialDots">
-          <a className="cursor-target" href="mailto:hello@example.com" aria-label="Email">E</a>
+          <a className="cursor-target" href="mailto:1958698105@qq.com" aria-label="Email">E</a>
           <a className="cursor-target" href="tel:+8613800000000" aria-label="Phone">P</a>
           <a className="cursor-target" href="#home" aria-label="Home">H</a>
         </div>
